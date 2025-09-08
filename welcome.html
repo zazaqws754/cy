@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome - Crypto Price Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+  <div class="w-full max-w-5xl">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-4xl font-bold">Welcome to Crypto Tracker</h1>
+      <div class="flex gap-3">
+        <button id="navWelcome" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-md text-lg">Welcome</button>
+        <button id="navCoins" class="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md text-lg">Coins</button>
+        <button id="navWheel" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-md text-lg">Lucky Wheel</button>
+        <button id="logout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-md text-lg">Logout</button>
+      </div>
+    </div>
+
+    <!-- Welcome Content -->
+    <div class="bg-gradient-to-br from-blue-50 to-indigo-100 rounded-lg p-8 mb-8">
+      <h2 class="text-3xl font-bold text-gray-800 mb-4">🚀 Start Your Crypto Journey</h2>
+      <p class="text-lg text-gray-600 mb-6">Discover the world of cryptocurrency with our curated recommendations for beginners and experienced traders alike.</p>
+      
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-lg p-6 shadow-md">
+          <h3 class="text-xl font-bold text-gray-800 mb-3">💡 Why Crypto?</h3>
+          <ul class="text-gray-600 space-y-2">
+            <li>• Decentralized financial freedom</li>
+            <li>• 24/7 global market access</li>
+            <li>• Portfolio diversification</li>
+            <li>• Innovation in blockchain technology</li>
+          </ul>
+        </div>
+        
+        <div class="bg-white rounded-lg p-6 shadow-md">
+          <h3 class="text-xl font-bold text-gray-800 mb-3">⚠️ Important Tips</h3>
+          <ul class="text-gray-600 space-y-2">
+            <li>• Never invest more than you can lose</li>
+            <li>• Do your own research (DYOR)</li>
+            <li>• Diversify your portfolio</li>
+            <li>• Stay updated with market trends</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommended Coins -->
+    <div class="bg-white rounded-lg shadow-lg p-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">🏆 Recommended Cryptocurrencies</h2>
+      
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Bitcoin -->
+        <div class="coin-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4">₿</div>
+            <div>
+              <h3 class="text-lg font-bold">Bitcoin (BTC)</h3>
+              <span class="text-sm text-gray-500">Digital Gold</span>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">The first and most established cryptocurrency. Often considered a store of value and digital gold.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-blue">Store of Value</span>
+            <span class="badge-green">Established</span>
+          </div>
+        </div>
+
+        <!-- Ethereum -->
+        <div class="coin-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4">Ξ</div>
+            <div>
+              <h3 class="text-lg font-bold">Ethereum (ETH)</h3>
+              <span class="text-sm text-gray-500">Smart Contracts</span>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">Platform for decentralized applications and smart contracts. Powers DeFi and NFT ecosystems.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-purple">Smart Contracts</span>
+            <span class="badge-blue">DeFi</span>
+          </div>
+        </div>
+
+        <!-- Cardano -->
+        <div class="coin-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4">₳</div>
+            <div>
+              <h3 class="text-lg font-bold">Cardano (ADA)</h3>
+              <span class="text-sm text-gray-500">Research-Driven</span>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">Peer-reviewed blockchain platform focused on sustainability and academic research.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-green">Sustainable</span>
+            <span class="badge-purple">Research-Based</span>
+          </div>
+        </div>
+
+        <!-- Solana -->
+        <div class="coin-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4">◎</div>
+            <div>
+              <h3 class="text-lg font-bold">Solana (SOL)</h3>
+              <span class="text-sm text-gray-500">High Performance</span>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">High-performance blockchain known for fast transactions and low fees. Growing DeFi ecosystem.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-purple">High Speed</span>
+            <span class="badge-green">Low Fees</span>
+          </div>
+        </div>
+
+        <!-- Polygon -->
+        <div class="coin-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-purple-700 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4">⬟</div>
+            <div>
+              <h3 class="text-lg font-bold">Polygon (MATIC)</h3>
+              <span class="text-sm text-gray-500">Layer 2 Solution</span>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">Ethereum scaling solution that provides faster and cheaper transactions.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-blue">Layer 2</span>
+            <span class="badge-green">Scaling</span>
+          </div>
+        </div>
+
+        <!-- Chainlink -->
+        <div class="coin-card">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 bg-blue-700 rounded-full flex items-center justify-center text-white font-bold text-xl mr-4">🔗</div>
+            <div>
+              <h3 class="text-lg font-bold">Chainlink (LINK)</h3>
+              <span class="text-sm text-gray-500">Oracle Network</span>
+            </div>
+          </div>
+          <p class="text-gray-600 mb-4">Decentralized oracle network that connects smart contracts with real-world data.</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="badge-blue">Oracle</span>
+            <span class="badge-purple">Data Provider</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-8 text-center">
+        <button id="startTrackingBtn" class="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-4 rounded-lg text-lg font-semibold transition-all duration-200 transform hover:scale-105">
+          Start Tracking Prices 📈
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center mt-8 text-gray-500">
+      <p>💡 Remember: This is not financial advice. Always do your own research before investing.</p>
+    </div>
+  </div>
+
+  <script>
+    const logout = document.getElementById('logout');
+    const startTrackingBtn = document.getElementById('startTrackingBtn');
+    const navWelcome = document.getElementById('navWelcome');
+    const navCoins = document.getElementById('navCoins');
+    const navWheel = document.getElementById('navWheel');
+
+    startTrackingBtn.addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    logout.addEventListener('click', () => {
+      localStorage.removeItem('loggedInUser');
+      window.location.href = 'login.html';
+    });
+
+    navWelcome.addEventListener('click', () => {
+      window.location.href = 'welcome.html';
+    });
+
+    navCoins.addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    navWheel.addEventListener('click', () => {
+      window.location.href = 'wheel.html';
+    });
+  </script>
+</body>
+</html>

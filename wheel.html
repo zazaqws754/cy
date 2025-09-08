@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucky Wheel - Crypto Price Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+  <div class="w-full max-w-5xl">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-4xl font-bold">Lucky Wheel</h1>
+      <div class="flex gap-3">
+        <button id="navWelcome" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-md text-lg">Welcome</button>
+        <button id="navCoins" class="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md text-lg">Coins</button>
+        <button id="navWheel" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-md text-lg">Lucky Wheel</button>
+        <button id="logout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-md text-lg">Logout</button>
+      </div>
+    </div>
+
+    <div id="wheelContainer" class="bg-white rounded-lg shadow-lg p-6">
+      <h2 class="text-2xl font-bold mb-4">Spin the Wheel to Pick a Coin 🎯</h2>
+      <div class="flex flex-col items-center justify-center gap-6">
+        <div class="relative" style="width: 380px; height: 420px;">
+          <canvas id="wheelCanvas" width="380" height="380" class="rounded-full border-4 border-gray-600 absolute left-1/2 top-10 -translate-x-1/2"></canvas>
+        </div>
+        <button id="spinBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-md text-lg">Spin</button>
+        <div id="result" class="text-xl font-semibold"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const logout = document.getElementById('logout');
+    const navWelcome = document.getElementById('navWelcome');
+    const navCoins = document.getElementById('navCoins');
+    const navWheel = document.getElementById('navWheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const resultDiv = document.getElementById('result');
+
+    navWelcome.addEventListener('click', () => { window.location.href = 'welcome.html'; });
+    navCoins.addEventListener('click', () => { window.location.href = 'index.html'; });
+    navWheel.addEventListener('click', () => { window.location.href = 'wheel.html'; });
+    logout.addEventListener('click', () => { localStorage.removeItem('loggedInUser'); window.location.href = 'login.html'; });
+
+    const coins = [
+      { name: 'Bitcoin', symbol: 'BTC', color: '#f59e0b' },
+      { name: 'Ethereum', symbol: 'ETH', color: '#3b82f6' },
+      { name: 'Cardano', symbol: 'ADA', color: '#2563eb' },
+      { name: 'Solana', symbol: 'SOL', color: '#7c3aed' },
+      { name: 'Polygon', symbol: 'MATIC', color: '#8b5cf6' },
+      { name: 'Chainlink', symbol: 'LINK', color: '#1d4ed8' },
+      { name: 'Dogecoin', symbol: 'DOGE', color: '#fbbf24' },
+      { name: 'Litecoin', symbol: 'LTC', color: '#6b7280' }
+    ];
+
+    const canvas = document.getElementById('wheelCanvas');
+    const ctx = canvas.getContext('2d');
+    const radius = canvas.width / 2;
+    let currentAngle = 0; // radians
+    let spinning = false;
+
+    function lightenColor(hex, percent) {
+      const num = parseInt(hex.replace('#',''), 16);
+      let r = (num >> 16) & 0xff;
+      let g = (num >> 8) & 0xff;
+      let b = num & 0xff;
+      r = Math.min(255, Math.floor(r + (255 - r) * percent));
+      g = Math.min(255, Math.floor(g + (255 - g) * percent));
+      b = Math.min(255, Math.floor(b + (255 - b) * percent));
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const sliceAngle = (2 * Math.PI) / coins.length;
+
+      // Outer shadow ring
+      ctx.save();
+      ctx.translate(radius, radius);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 2, 0, Math.PI * 2);
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#111827';
+      ctx.fill();
+      ctx.restore();
+
+      for (let i = 0; i < coins.length; i++) {
+        const start = currentAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        // Slice with subtle gradient
+        const base = coins[i].color;
+        const grad = ctx.createRadialGradient(radius, radius, 10, radius, radius, radius);
+        grad.addColorStop(0, lightenColor(base, 0.35));
+        grad.addColorStop(1, base);
+
+        ctx.beginPath();
+        ctx.moveTo(radius, radius);
+        ctx.arc(radius, radius, radius - 8, start, end);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Slice separator
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(17,24,39,0.6)';
+        ctx.lineWidth = 2;
+        ctx.arc(radius, radius, radius - 8, start, start + 0.003);
+        ctx.stroke();
+
+        // Label (symbol)
+        ctx.save();
+        ctx.translate(radius, radius);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 16px Arial';
+        ctx.fillText(coins[i].symbol, radius - 22, 6);
+        ctx.restore();
+      }
+
+      // Center cap
+      ctx.save();
+      ctx.translate(radius, radius);
+      const capGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
+      capGrad.addColorStop(0, '#e5e7eb');
+      capGrad.addColorStop(1, '#9ca3af');
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fillStyle = capGrad;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#374151';
+      ctx.stroke();
+      ctx.restore();
+
+      // Fixed top marker (glowing dot + tick) indicating the winning slice
+      ctx.save();
+      ctx.translate(radius, radius);
+      const markerRadius = radius - 10;
+      // Glow
+      ctx.beginPath();
+      ctx.arc(0, -markerRadius, 8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.2)'; // red glow
+      ctx.shadowColor = 'rgba(239, 68, 68, 0.8)';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      // Core dot
+      ctx.beginPath();
+      ctx.arc(0, -markerRadius, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowBlur = 0;
+      ctx.fill();
+      // Small tick on rim
+      ctx.beginPath();
+      ctx.moveTo(0, -markerRadius - 6);
+      ctx.lineTo(0, -markerRadius + 6);
+      ctx.strokeStyle = '#f3f4f6';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function getIndexAtPointer(angle) {
+      const sliceAngle = (2 * Math.PI) / coins.length;
+      const pointerAngle = -Math.PI / 2; // top
+      let normalized = (pointerAngle - angle) % (2 * Math.PI);
+      if (normalized < 0) normalized += 2 * Math.PI;
+      const index = Math.floor(normalized / sliceAngle) % coins.length;
+      return index;
+    }
+
+    function spinWheel() {
+      if (spinning) return;
+      spinning = true;
+      resultDiv.textContent = '';
+
+      const sliceAngle = (2 * Math.PI) / coins.length;
+      const extraSpins = 4 + Math.floor(Math.random() * 3); // 4-6 spins
+      const randomOffset = Math.random() * (2 * Math.PI);
+      const startAngle = currentAngle;
+      const finalAngle = startAngle + extraSpins * 2 * Math.PI + randomOffset;
+
+      const duration = 3000; // ms
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const easeOutCubic = 1 - Math.pow(1 - t, 3);
+        currentAngle = startAngle + (finalAngle - startAngle) * easeOutCubic;
+        drawWheel();
+        if (t < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          spinning = false;
+          const landedIndex = getIndexAtPointer(currentAngle);
+          const coin = coins[landedIndex];
+          resultDiv.textContent = `Selected: ${coin.name} (${coin.symbol})`;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    drawWheel();
+    spinBtn.addEventListener('click', spinWheel);
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Price Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6">
+  <div id="dashboard" class="w-full max-w-5xl">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-4xl font-bold">Crypto Price Tracker</h1>
+      <div class="flex gap-3">
+        <button id="navWelcome" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-md text-lg">Welcome</button>
+        <button id="navCoins" class="bg-green-600 hover:bg-green-700 text-white px-4 py-3 rounded-md text-lg">Coins</button>
+        <button id="navWheel" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-md text-lg">Lucky Wheel</button>
+        <button id="logout" class="bg-red-600 hover:bg-red-700 text-white px-4 py-3 rounded-md text-lg">Logout</button>
+      </div>
+    </div>
+    <div id="loading" class="hidden">
+      <div class="loading-spinner"></div>
+    </div>
+    <div id="error" class="hidden text-red-500 text-center mb-4 text-lg"></div>
+    <table id="cryptoTable" class="crypto-table hidden">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Coin</th>
+          <th>Price (USD)</th>
+          <th>24h Change</th>
+          <th>Market Cap</th>
+        </tr>
+      </thead>
+      <tbody id="cryptoTableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const apiUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1&sparkline=false';
+    const cryptoTable = document.getElementById('cryptoTable');
+    const cryptoTableBody = document.getElementById('cryptoTableBody');
+    const loading = document.getElementById('loading');
+    const errorDiv = document.getElementById('error');
+    const logout = document.getElementById('logout');
+    const navWelcome = document.getElementById('navWelcome');
+    const navCoins = document.getElementById('navCoins');
+    const navWheel = document.getElementById('navWheel');
+
+    
+    fetchCryptoData();
+    setInterval(fetchCryptoData, 60000);
+
+    
+    logout.addEventListener('click', () => {
+      localStorage.removeItem('loggedInUser');
+      window.location.href = 'login.html';
+    });
+
+    navWelcome.addEventListener('click', () => {
+      window.location.href = 'welcome.html';
+    });
+
+    navCoins.addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+
+    navWheel.addEventListener('click', () => {
+      window.location.href = 'wheel.html';
+    });
+
+    
+    async function fetchCryptoData() {
+      try {
+        loading.classList.remove('hidden');
+        cryptoTable.classList.add('hidden');
+        errorDiv.classList.add('hidden');
+
+        const response = await fetch(apiUrl);
+        if (!response.ok) {
+          throw new Error('Failed to fetch data from CoinGecko API');
+        }
+        const data = await response.json();
+        
+        cryptoTableBody.innerHTML = '';
+        data.forEach((coin, index) => {
+          const row = document.createElement('tr');
+          const priceChangeClass = coin.price_change_percentage_24h >= 0 ? 'price-up' : 'price-down';
+          row.innerHTML = `
+            <td>${index + 1}</td>
+            <td class="flex items-center">
+              <img src="${coin.image}" alt="${coin.name}" class="w-8 h-8 mr-3">
+              ${coin.name} (${coin.symbol.toUpperCase()})
+            </td>
+            <td>$${coin.current_price.toLocaleString()}</td>
+            <td class="${priceChangeClass}">${coin.price_change_percentage_24h.toFixed(2)}%</td>
+            <td>$${coin.market_cap.toLocaleString()}</td>
+          `;
+          cryptoTableBody.appendChild(row);
+        });
+
+        loading.classList.add('hidden');
+        cryptoTable.classList.remove('hidden');
+      } catch (error) {
+        loading.classList.add('hidden');
+        errorDiv.classList.remove('hidden');
+        errorDiv.textContent = `Error: ${error.message}`;
+      }
+    }
+  </script>
+</body>
+</html>

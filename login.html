@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Crypto Price Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-8">
+  <!-- Login Page -->
+  <div id="loginPage" class="login-container">
+    <h2 class="text-6xl font-bold text-center mb-14">Login</h2>
+    <form id="loginForm" class="max-w-4xl mx-auto">
+      <img src="https://media2.giphy.com/media/v1.Y2lkPTZjMDliOTUyZXE4MHlqdTdmNHExMnJnc3hqYTZydTFzcW1pNWR5ZWJ6dmlmbjRibyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/3ohs7HdhQA4ffttvrO/200w.webp" alt="Crypto GIF" class="login-gif">
+      <div class="mb-12">
+        <label for="loginUsername" class="block text-2xl font-medium mb-4">Username</label>
+        <input type="text" id="loginUsername" class="w-full bg-gray-700 rounded-md text-white" required>
+      </div>
+      <div class="mb-12">
+        <label for="loginPassword" class="block text-2xl font-medium mb-4">Password</label>
+        <input type="password" id="loginPassword" class="w-full bg-gray-700 rounded-md text-white" required>
+      </div>
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md">Login</button>
+      <p class="mt-12 text-center text-2xl">Don't have an account? <a href="#" id="showRegister" class="text-blue-400 hover:underline">Register</a></p>
+      <p id="loginError" class="error-message hidden"></p>
+    </form>
+  </div>
+
+  
+  <div id="registerPage" class="register-container hidden">
+    <h2 class="text-6xl font-bold text-center mb-14">Register</h2>
+    <form id="registerForm" class="max-w-4xl mx-auto">
+      <div class="mb-12">
+        <label for="registerUsername" class="block text-2xl font-medium mb-4">Username</label>
+        <input type="text" id="registerUsername" class="w-full bg-gray-700 rounded-md text-white" required>
+      </div>
+      <div class="mb-12">
+        <label for="registerPassword" class="block text-2xl font-medium mb-4">Password</label>
+        <input type="password" id="registerPassword" class="w-full bg-gray-700 rounded-md text-white" required>
+      </div>
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-md">Register</button>
+      <p class="mt-12 text-center text-2xl">Already have an account? <a href="#" id="showLogin" class="text-blue-400 hover:underline">Login</a></p>
+      <p id="registerError" class="error-message hidden"></p>
+    </form>
+  </div>
+
+  <script>
+    const loginPage = document.getElementById('loginPage');
+    const registerPage = document.getElementById('registerPage');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const showRegister = document.getElementById('showRegister');
+    const showLogin = document.getElementById('showLogin');
+    const loginError = document.getElementById('loginError');
+    const registerError = document.getElementById('registerError');
+
+    
+    const loggedInUser = localStorage.getItem('loggedInUser');
+    if (loggedInUser) {
+      window.location.href = 'index.html';
+    } else {
+      loginPage.classList.remove('hidden');
+    }
+
+    
+    showRegister.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginPage.classList.add('hidden');
+      registerPage.classList.remove('hidden');
+    });
+
+    showLogin.addEventListener('click', (e) => {
+      e.preventDefault();
+      registerPage.classList.add('hidden');
+      loginPage.classList.remove('hidden');
+    });
+
+    registerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('registerUsername').value;
+      const password = document.getElementById('registerPassword').value;
+
+      if (localStorage.getItem(username)) {
+        registerError.textContent = 'Username already exists!';
+        registerError.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem(username, password);
+      registerError.textContent = 'Registration successful! Please login.';
+      registerError.classList.remove('error-message', 'hidden');
+      registerError.classList.add('text-green-500');
+      registerForm.reset();
+      setTimeout(() => {
+        registerPage.classList.add('hidden');
+        loginPage.classList.remove('hidden');
+        registerError.classList.add('hidden');
+        registerError.classList.remove('text-green-500');
+        registerError.classList.add('error-message');
+      }, 2000);
+    });
+
+   
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+
+      if (localStorage.getItem(username) === password) {
+        localStorage.setItem('loggedInUser', username);
+        window.location.href = 'index.html';
+      } else {
+        loginError.textContent = 'Invalid username or password!';
+        loginError.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
